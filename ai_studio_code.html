@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calcolatore Prezzi Artigianato &amp; Rivendita | Margini Netti</title>
+  <meta name="description" content="Prezzo ottimale, commissioni reali e margine netto per Artigianato, Mercatini & Vinted." />
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    :root{
+      --bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--line-strong:#cbd5e1;
+      --emerald:#059669;--emerald-bg:#ecfdf5;--emerald-line:#a7f3d0;
+      --amber:#d97706;--amber-bg:#fffbeb;--amber-line:#fde68a;
+      --rose:#e11d48;--rose-bg:#fff1f2;--rose-line:#fecdd3;
+      --blue:#2563eb;--radius:12px;
+      --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+    }
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.45}
+    button,input,select{font:inherit;color:inherit}
+    button{cursor:pointer}
+    .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+    .wrap{max-width:1152px;margin:0 auto;padding:0 16px}
+    .app-shell{min-height:100vh;display:flex;flex-direction:column}
+    header{background:var(--card);border-bottom:1px solid var(--line)}
+    .top-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+    h1{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:-.02em}
+    .sub{margin:2px 0 0;font-size:.82rem;color:var(--muted)}
+    .top-actions{display:flex;align-items:center;gap:8px}
+    .lang-grp{display:inline-flex;background:#f1f5f9;border:1px solid var(--line);border-radius:8px;padding:2px}
+    .lang-btn{border:0;background:transparent;padding:6px 10px;border-radius:6px;font-size:.75rem;font-weight:600;color:var(--muted)}
+    .lang-btn.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:.78rem;font-weight:600;color:#334155;transition:background .15s,border-color .15s}
+    .btn:hover{background:#f1f5f9;border-color:var(--line-strong)}
+    .btn-dark{background:var(--ink);border-color:var(--ink);color:#fff}
+    .btn-dark:hover{background:#1e293b;border-color:#1e293b}
+    .btn-green{background:var(--emerald);border-color:var(--emerald);color:#fff}
+    .btn-green:hover{background:#047857;border-color:#047857}
+    .btn-sm{min-height:32px;padding:5px 10px;font-size:.74rem}
+    .btn[disabled]{opacity:.45;cursor:not-allowed}
+    .nav-tabs{display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid #f1f5f9;padding-top:6px}
+    .nav-tab{border:0;border-bottom:2px solid transparent;background:transparent;padding:10px 14px;font-size:.8rem;font-weight:600;color:var(--muted)}
+    .nav-tab.active{color:var(--ink);border-bottom-color:var(--ink)}
+    main{flex:1;padding:24px 0 36px}
+    .mode-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+    .tablist{display:inline-flex;flex-wrap:wrap;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px}
+    .mode-btn{border:0;background:transparent;padding:8px 14px;border-radius:7px;font-size:.78rem;font-weight:600;color:#475569}
+    .mode-btn.active{background:var(--ink);color:#fff}
+    .presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.76rem;color:var(--muted)}
+    .grid-main{display:grid;grid-template-columns:1fr;gap:24px;align-items:start}
+    @media(min-width:980px){.grid-main{grid-template-columns:5fr 7fr}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+    .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #f1f5f9;padding-bottom:12px;margin-bottom:16px}
+    .card-hd h2,.card-hd h3{margin:0;font-size:1.05rem;font-weight:700}
+    .badge-txt{font-size:.75rem;color:var(--muted);font-weight:500}
+    .stack{display:flex;flex-direction:column;gap:16px}
+    .row2{display:grid;grid-template-columns:1fr;gap:14px}
+    @media(min-width:540px){.row2{grid-template-columns:1fr 1fr}}
+    .field{display:flex;flex-direction:column;gap:5px;height:100%}
+    .field-lbl{display:flex;flex:1;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 8px}
+    .field-lbl label{font-size:.82rem;font-weight:500;color:#334155}
+    .hint{font-size:.72rem;color:var(--muted)}
+    .inp-wrap{position:relative;display:flex;align-items:center}
+    .inp{width:100%;min-height:40px;padding:8px 11px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;font-size:.86rem}
+    .inp:focus{outline:none;border-color:var(--emerald);box-shadow:0 0 0 3px rgba(5,150,105,.15)}
+    .inp.has-pre{padding-left:28px}.inp.has-suf{padding-right:38px}
+    .pre,.suf{position:absolute;font-size:.78rem;color:var(--muted);pointer-events:none}
+    .pre{left:11px}.suf{right:11px}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .chip{min-height:32px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:#f8fafc;font-size:.74rem;font-weight:600;color:#334155}
+    .chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+    .slider-box{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px}
+    .slider-box input[type=range]{width:100%;accent-color:var(--emerald);margin:8px 0 4px}
+    .slider-marks{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted)}
+    .tiers{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
+    @media(min-width:600px){.tiers{grid-template-columns:repeat(3,1fr)}}
+    .tier{display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:14px;border-radius:10px;border:1px solid var(--line);background:#fff;min-height:132px;transition:border-color .12s,background .12s}
+    .tier:hover:not([disabled]){border-color:#94a3b8}
+    .tier.active{background:var(--ink);border-color:var(--ink);color:#fff}
+    .tier.disabled{background:#fff1f2;border-color:var(--rose-line);opacity:.88;cursor:not-allowed}
+    .tier-name{font-size:.82rem;font-weight:700;display:flex;justify-content:space-between;gap:6px;align-items:center}
+    .tier-desc{font-size:.72rem;color:var(--muted);margin:6px 0 12px}
+    .tier.active .tier-desc{color:#cbd5e1}
+    .tier-price{font-size:1.25rem;font-weight:700;padding-top:8px;border-top:1px solid rgba(148,163,184,.25)}
+    .tier-sub{font-size:.72rem;font-weight:600;margin-top:2px;color:var(--emerald)}
+    .tier.active .tier-sub{color:#6ee7b7}
+    .tier.disabled .tier-price,.tier.disabled .tier-sub{color:var(--rose)}
+    .hero-box{border:1px solid var(--line);border-radius:10px;background:#f8fafc;padding:16px}
+    .hero-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+    .hero-price{font-size:1.75rem;font-weight:800;margin-top:2px}
+    .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+    @media(min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+    .kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}
+    .kpi-lbl{font-size:.7rem;font-weight:600;color:var(--muted)}
+    .kpi-val{font-size:1.05rem;font-weight:700;margin-top:3px}
+    .kpi-sub{font-size:.68rem;color:var(--muted);margin-top:3px}
+    .discount-box{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}
+    .discount-res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9;font-size:.78rem}
+    .bar{display:flex;height:14px;width:100%;overflow:hidden;border-radius:99px;background:#e2e8f0;margin:10px 0 14px}
+    .seg{height:100%}
+    .legend{display:grid;grid-template-columns:1fr;gap:8px}
+    @media(min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+    .leg-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.76rem}
+    .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:7px}
+    .tbl-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:.8rem}
+    th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:.7rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+    td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+    .r{text-align:right}
+    .c-pos{color:var(--emerald)}.c-neg{color:var(--rose)}
+    .alert{padding:10px 12px;border-radius:8px;font-size:.78rem;margin-top:10px}
+    .alert-warn{background:var(--amber-bg);border:1px solid var(--amber-line);color:#92400e}
+    .alert-bad{background:var(--rose-bg);border:1px solid var(--rose-line);color:#9f1239}
+    .alert-good{background:var(--emerald-bg);border:1px solid var(--emerald-line);color:#065f46}
+    footer{background:#fff;border-top:1px solid var(--line);padding:14px 0;font-size:.76rem;color:var(--muted)}
+    .foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+    .foot-links{display:flex;gap:14px}
+    .link-btn{border:0;background:transparent;padding:0;color:var(--muted);font-size:.76rem}
+    .link-btn:hover{color:var(--ink);text-decoration:underline}
+    .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+    .modal-bg.open{display:flex}
+    .modal{background:#fff;border:1px solid var(--line);border-radius:12px;max-width:520px;width:100%;padding:20px;box-shadow:0 20px 40px rgba(15,23,42,.2)}
+    .toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;font-size:.78rem;font-weight:600;box-shadow:0 10px 25px rgba(15,23,42,.25);opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s;z-index:60}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .hidden{display:none!important}
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <div class="wrap">
+      <div class="top-bar">
+        <div>
+          <h1 id="t-appTitle">Calcolatore Prezzi Artigianato &amp; Rivendita</h1>
+          <p class="sub" id="t-appSub">Prezzo ottimale, commissioni reali e margine netto per Artigianato, Mercatini &amp; Vinted</p>
+        </div>
+        <div class="top-actions">
+          <div class="lang-grp">
+            <button type="button" class="lang-btn active" data-lang="it">IT</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+          <button type="button" class="btn" id="btn-reset">Azzera</button>
+        </div>
+      </div>
+      <nav class="nav-tabs" id="nav-tabs">
+        <button type="button" class="nav-tab active" data-tab="calculator" id="tab-calc">Calcolatore Prezzi</button>
+        <button type="button" class="nav-tab" data-tab="reverse" id="tab-rev">Acquisto Inverso</button>
+        <button type="button" class="nav-tab" data-tab="catalog" id="tab-cat">Catalogo Salvato (0)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="mode-row" id="mode-row">
+      <div class="tablist">
+        <button type="button" class="mode-btn active" data-mode="craft" id="m-craft">Artigianato / Handmade</button>
+        <button type="button" class="mode-btn" data-mode="resell" id="m-resell">Usato &amp; Rivendita / Vinted</button>
+      </div>
+      <div class="presets">
+        <span id="t-presets">Esempi rapidi:</span>
+        <button type="button" class="btn btn-sm" id="p-craft">Oggetto Artigianale</button>
+        <button type="button" class="btn btn-sm" id="p-resell">Flip Usato / Vinted</button>
+      </div>
+    </div>
+
+    <div id="view-calculator" class="grid-main">
+      <section class="card">
+        <div class="card-hd">
+          <h2 id="t-secCosts">Costi e Parametri</h2>
+          <span class="badge-txt" id="t-modeBadge">Artigianato</span>
+        </div>
+        <div class="stack">
+          <div class="field">
+            <div class="field-lbl">
+              <label for="f-itemName" id="l-itemName">Nome articolo (opzionale)</label>
+              <span class="hint" id="h-itemName">Per catalogo ed export</span>
+            </div>
+            <input id="f-itemName" class="inp" type="text" maxlength="140" placeholder="es. Lampada artigianale in legno e resina" />
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <div class="field-lbl"><label for="f-baseCost" id="l-baseCost">Costo materiali (totale lotto)</label></div>
+              <div class="inp-wrap"><span class="pre">€</span><input id="f-baseCost" class="inp has-pre mono" type="text" inputmode="decimal" /></div>
+            </div>
+            <div class="field">
+              <div class="field-lbl"><label for="f-batchSize" id="l-batch">Pezzi nel lotto</label></div>
+              <div class="inp-wrap"><input id="f-batchSize" class="inp mono" type="text" inputmode="numeric" /></div>
+            </div>
+          </div>
+          <div id="unit-cost-helper" class="hint mono c-pos hidden"></div>
+
+          <div class="row2">
+            <div class="field">
+              <div class="field-lbl"><label for="f-packaging" id="l-packaging">Imballaggio / Extra (cad.)</label></div>
+              <div class="inp-wrap"><span class="pre">€</span><input id="f-packaging" class="inp has-pre mono" type="text" inputmode="decimal" /></div>
+            </div>
+            <div class="field">
+              <div class="field-lbl">
+                <label for="f-shipping" id="l-shipping">Spedizione venditore</label>
+                <span class="hint" id="h-shipping">€ 0 se paga chi acquista</span>
+              </div>
+              <div class="inp-wrap"><span class="pre">€</span><input id="f-shipping" class="inp has-pre mono" type="text" inputmode="decimal" /></div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <div class="field-lbl"><label for="f-hours" id="l-hours">Ore lavorate (cad.)</label></div>
+              <div class="inp-wrap"><input id="f-hours" class="inp has-suf mono" type="text" inputmode="decimal" /><span class="suf" id="u-hours">ore</span></div>
+            </div>
+            <div class="field">
+              <div class="field-lbl"><label for="f-rate" id="l-rate">Tariffa oraria</label></div>
+              <div class="inp-wrap"><span class="pre">€</span><input id="f-rate" class="inp has-pre mono" type="text" inputmode="decimal" /></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="row2">
+              <div class="field">
+                <div class="field-lbl"><label for="f-fee" id="l-fee">Commissione variabile (%)</label></div>
+                <div class="inp-wrap"><input id="f-fee" class="inp has-suf mono" type="text" inputmode="decimal" /><span class="suf">%</span></div>
+              </div>
+              <div class="field">
+                <div class="field-lbl"><label for="f-fixedFee" id="l-fixedFee">Quota fissa ordine (€)</label></div>
+                <div class="inp-wrap"><span class="pre">€</span><input id="f-fixedFee" class="inp has-pre mono" type="text" inputmode="decimal" /></div>
+              </div>
+            </div>
+            <div class="chips" id="fee-chips">
+              <button type="button" class="chip" data-fee="0" data-fixed="0">0% Mercatino</button>
+              <button type="button" class="chip" data-fee="5" data-fixed="0">5% Vinted/Depop</button>
+              <button type="button" class="chip" data-fee="6.5" data-fixed="0.2">6,5% + €0,20 Etsy</button>
+              <button type="button" class="chip" data-fee="10" data-fixed="0.35">10% + €0,35 eBay</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="field">
+              <div class="field-lbl">
+                <label for="f-tax" id="l-tax">Accantonamento fiscale / IVA (%)</label>
+                <span class="hint" id="h-tax">Stima tasse su vendita</span>
+              </div>
+              <div class="inp-wrap"><input id="f-tax" class="inp has-suf mono" type="text" inputmode="decimal" /><span class="suf">%</span></div>
+            </div>
+            <div class="chips" id="tax-chips">
+              <button type="button" class="chip" data-tax="0">0% Occasionale</button>
+              <button type="button" class="chip" data-tax="12">12% Forfettario</button>
+              <button type="button" class="chip" data-tax="22">22% IVA / Ordinario</button>
+            </div>
+          </div>
+
+          <div class="slider-box">
+            <div class="field-lbl">
+              <label for="f-margin" id="l-margin">Margine netto desiderato</label>
+              <strong class="mono c-pos" id="margin-val">30%</strong>
+            </div>
+            <input id="f-margin" type="range" min="5" max="95" step="1" />
+            <div class="slider-marks"><span>5%</span><span>30%</span><span>95%</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="stack">
+        <section class="card">
+          <div class="card-hd"><h2 id="t-secRes">Prezzi Consigliati &amp; Ripartizione</h2></div>
+          <p class="sub" id="t-tiersPrompt">Seleziona una fascia di prezzo per analizzare utile e costi:</p>
+          <div id="warn-box" class="alert alert-warn hidden"></div>
+          <div class="tiers" id="tiers-grid"></div>
+
+          <div class="hero-box">
+            <div class="hero-top">
+              <div>
+                <div class="hint" id="hero-badge">Prezzo suggerito — Prezzo Equo</div>
+                <div class="hero-price mono" id="hero-price">€ 0,00</div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button type="button" class="btn btn-sm" id="btn-round">Arrotonda (,90)</button>
+                <button type="button" class="btn btn-sm" id="btn-save">Salva in Catalogo</button>
+                <button type="button" class="btn btn-sm btn-green" id="btn-copy">Copia Riepilogo</button>
+              </div>
+            </div>
+
+            <div class="kpis">
+              <div class="kpi"><div class="kpi-lbl" id="k-l1">Prezzo di Listino</div><div class="kpi-val mono" id="k-v1">-</div><div class="kpi-sub mono" id="k-s1">-</div></div>
+              <div class="kpi"><div class="kpi-lbl" id="k-l2">Costo Base + Pareggio</div><div class="kpi-val mono" id="k-v2">-</div><div class="kpi-sub mono" id="k-s2">-</div></div>
+              <div class="kpi"><div class="kpi-lbl" id="k-l3">Utile Netto</div><div class="kpi-val mono" id="k-v3">-</div><div class="kpi-sub" id="k-s3">-</div></div>
+              <div class="kpi"><div class="kpi-lbl" id="k-l4">Margine Netto Reale</div><div class="kpi-val mono" id="k-v4">-</div><div class="kpi-sub mono" id="k-s4">-</div></div>
+            </div>
+
+            <div class="discount-box">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+                <div>
+                  <strong style="font-size:.78rem" id="t-discTitle">Simulatore Sconto / Trattativa</strong>
+                  <div class="hint" id="t-discSub">Verifica quanto guadagni ancora se accetti un'offerta:</div>
+                </div>
+                <div class="chips" style="margin:0" id="disc-chips">
+                  <button type="button" class="chip active" data-disc="0">0%</button>
+                  <button type="button" class="chip" data-disc="10">-10%</button>
+                  <button type="button" class="chip" data-disc="15">-15%</button>
+                  <button type="button" class="chip" data-disc="20">-20%</button>
+                  <button type="button" class="chip" data-disc="30">-30%</button>
+                </div>
+              </div>
+              <div id="disc-res" class="discount-res hidden"></div>
+              <div id="disc-warn" class="alert alert-bad hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-hd"><h3 id="t-bdTitle">Ripartizione Prezzo di Vendita</h3><span class="hint" id="t-bdLabel">100% del prezzo</span></div>
+          <div class="bar" id="bd-bar"></div>
+          <div class="legend" id="bd-legend"></div>
+          <div id="bd-loss-note" class="alert alert-bad hidden"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-hd"><h3 id="t-chTitle">Confronto Rapido Canali</h3></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th id="th-ch">Canale</th><th class="r" id="th-fee">Commissioni</th><th class="r" id="th-prof">Utile Netto</th><th class="r" id="th-mar">Margine %</th></tr></thead>
+              <tbody id="ch-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="view-reverse" class="grid-main hidden">
+      <section class="card">
+        <div class="card-hd"><h2 id="t-revTitle">Acquisto Inverso (Budget Massimo)</h2></div>
+        <div class="stack">
+          <div class="field">
+            <div class="field-lbl">
+              <label for="f-mktPrice" id="l-mktPrice">Prezzo di vendita stimato sul mercato</label>
+              <span class="hint" id="h-mktPrice">es. Prezzo medio su Vinted/eBay</span>
+            </div>
+            <div class="inp-wrap"><span class="pre">€</span><input id="f-mktPrice" class="inp has-pre mono" type="text" inputmode="decimal" /></div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <div class="field-lbl"><label for="r-pack" id="l-rpack">Imballaggio / Extra (cad.)</label></div>
+              <div class="inp-wrap"><span class="pre">€</span><input id="r-pack" class="inp has-pre mono" type="text" inputmode="decimal" /></div>
+            </div>
+            <div class="field">
+              <div class="field-lbl"><label for="r-ship" id="l-rship">Spedizione venditore</label></div>
+              <div class="inp-wrap"><span class="pre">€</span><input id="r-ship" class="inp has-pre mono" type="text" inputmode="decimal" /></div>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <div class="field-lbl"><label for="r-fee" id="l-rfee">Commissione variabile (%)</label></div>
+              <div class="inp-wrap"><input id="r-fee" class="inp has-suf mono" type="text" inputmode="decimal" /><span class="suf">%</span></div>
+            </div>
+            <div class="field">
+              <div class="field-lbl"><label for="r-tax" id="l-rtax">Tasse (%)</label></div>
+              <div class="inp-wrap"><input id="r-tax" class="inp has-suf mono" type="text" inputmode="decimal" /><span class="suf">%</span></div>
+            </div>
+          </div>
+          <div class="slider-box">
+            <div class="field-lbl"><label for="r-margin" id="l-rmargin">Margine netto desiderato</label><strong class="mono c-pos" id="r-margin-val">30%</strong></div>
+            <input id="r-margin" type="range" min="5" max="95" step="1" />
+          </div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="kpis" style="grid-template-columns:1fr 1fr">
+          <div class="kpi"><div class="kpi-lbl" id="rv-l1">Acquisto Massimo Consigliato</div><div class="kpi-val mono c-pos" id="rv-max">-</div></div>
+          <div class="kpi"><div class="kpi-lbl" id="rv-l2">Acquisto Massimo Pareggio (0%)</div><div class="kpi-val mono" id="rv-be">-</div></div>
+        </div>
+        <div class="kpi" style="margin-top:12px"><div class="kpi-lbl" id="rv-l3">Incasso netto prima dell'acquisto</div><div class="kpi-val mono" id="rv-proc">-</div></div>
+        <div id="rv-verdict" class="alert alert-good" style="margin-top:12px"></div>
+      </section>
+    </div>
+
+    <div id="view-catalog" class="stack hidden">
+      <div class="kpis" id="cat-kpis"></div>
+      <section class="card">
+        <div class="card-hd" style="flex-wrap:wrap">
+          <h2 id="t-catTitle">Catalogo Articoli &amp; Stock</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button type="button" class="btn btn-sm" id="btn-imp-json">Ripristina JSON</button>
+            <button type="button" class="btn btn-sm" id="btn-exp-json">Backup JSON</button>
+            <button type="button" class="btn btn-sm btn-dark" id="btn-exp-csv">Esporta CSV</button>
+            <input type="file" id="file-json" accept="application/json,.json" class="hidden" />
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:14px">
+          <input id="cat-search" class="inp" style="max-width:340px" type="search" placeholder="Cerca per nome articolo o note..." />
+          <div class="chips" style="margin:0" id="cat-filter">
+            <button type="button" class="chip active" data-filter="all" id="cf-all">Tutti</button>
+            <button type="button" class="chip" data-filter="craft" id="cf-craft">Artigianato</button>
+            <button type="button" class="chip" data-filter="resell" id="cf-resell">Rivendita</button>
+          </div>
+        </div>
+        <div id="cat-empty" class="hidden" style="text-align:center;padding:30px 10px">
+          <p class="sub" id="t-catEmpty">Nessun articolo salvato nel catalogo.</p>
+          <button type="button" class="btn btn-dark" style="margin-top:10px" id="btn-go-calc">Vai al Calcolatore</button>
+        </div>
+        <div class="tbl-wrap" id="cat-tbl-wrap">
+          <table>
+            <thead><tr><th id="cth-item">Articolo</th><th id="cth-st">Stato</th><th class="r" id="cth-qty">Q.tà</th><th class="r" id="cth-cost">Costo</th><th class="r" id="cth-price">Prezzo</th><th class="r" id="cth-prof">Utile Tot.</th><th class="r" id="cth-act">Azioni</th></tr></thead>
+            <tbody id="cat-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <span id="f-brand">Calcolatore Prezzi Artigianato &amp; Rivendita</span>
+      <div class="foot-links">
+        <button type="button" class="link-btn" id="btn-privacy">Privacy &amp; Dati Locali</button>
+        <button type="button" class="link-btn" id="btn-terms">Termini d’uso</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="card-hd"><h3 id="modal-title"></h3><button type="button" class="btn btn-sm" id="modal-close">✕</button></div>
+    <p class="sub" style="font-size:.86rem;line-height:1.55;color:#334155" id="modal-body"></p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const STORAGE_KEY="resell_craft_pricing_state_v1";
+  const T={
+    it:{
+      appTitle:"Calcolatore Prezzi Artigianato & Rivendita",
+      appSub:"Prezzo ottimale, commissioni reali e margine netto per Artigianato, Mercatini & Vinted",
+      tabCalc:"Calcolatore Prezzi",tabRev:"Acquisto Inverso",tabCat:"Catalogo Salvato",
+      mCraft:"Artigianato / Handmade",mResell:"Usato & Rivendita / Vinted",
+      presets:"Esempi rapidi:",pCraft:"Oggetto Artigianale",pResell:"Flip Usato / Vinted",reset:"Azzera",
+      secCosts:"Costi e Parametri",bCraft:"Artigianato",bResell:"Rivendita",
+      lName:"Nome articolo (opzionale)",hName:"Per catalogo ed export",
+      lBaseCraft:"Costo materiali (totale lotto)",lBaseResell:"Costo acquisto (totale lotto)",
+      lBatch:"Pezzi nel lotto",unitHelper:"Costo unitario:",
+      lPackCraft:"Imballaggio / Materiali extra (cad.)",lPackResell:"Pulizia / Riparazione / Scatola (cad.)",
+      lShip:"Spedizione venditore",hShip:"€ 0 se paga chi acquista",
+      lHrsCraft:"Ore lavorate (cad.)",lHrsResell:"Ore prep. / annuncio (cad.)",uHrs:"ore",
+      lRateCraft:"Tariffa oraria",lRateResell:"Valore orario tempo",
+      lFee:"Commissione variabile (%)",lFixed:"Quota fissa ordine (€)",
+      lTax:"Accantonamento fiscale / IVA (%)",hTax:"Stima tasse su vendita",lMargin:"Margine netto desiderato",
+      secRes:"Prezzi Consigliati & Ripartizione",tiersPrompt:"Seleziona una fascia di prezzo per analizzare utile e costi:",
+      tQuick:"Vendita Rapida",tQuickD:"Prezzo competitivo per rotazione veloce.",
+      tFair:"Prezzo Equo",tFairD:"Centra il margine netto desiderato.",
+      tMax:"Massimo Profitto",tMaxD:"Per pezzi unici o alta richiesta.",
+      unreach:"Non raggiungibile",unreachM:"Margine impossibile",
+      sugTpl:"Prezzo suggerito — ",rndTpl:"Prezzo arrotondato (,90) — ",
+      btnRound:"Arrotonda (,90)",btnUnround:"Ripristina esatto",btnSave:"Salva in Catalogo",btnUpdate:"Aggiorna Articolo",btnCopy:"Copia Riepilogo",
+      k1:"Prezzo di Listino",k2:"Costo Base + Pareggio",k3:"Utile Netto",k3Loss:"Perdita Netta",k4:"Margine Netto Reale",
+      beTpl:"Pareggio (0%): ",profSub:"Guadagno netto reale",lossSub:"Vendita in perdita",
+      discTitle:"Simulatore Sconto / Trattativa",discSub:"Verifica quanto guadagni ancora se accetti un'offerta:",
+      discP:"Prezzo scontato",discPr:"Utile dopo sconto",discM:"Margine dopo sconto",
+      discWarn:"Attenzione: questo sconto porta la vendita sotto il pareggio.",
+      bdTitle:"Ripartizione Prezzo di Vendita",bdLbl:"100% del prezzo",bdLossLbl:"Uscite totali",
+      lbBaseC:"Materiali & Imballaggio",lbBaseR:"Acquisto & Prep.",lbLabC:"Manodopera / Tempo",lbLabR:"Tempo Annuncio",
+      lbFee:"Commissioni & Sped.",lbTax:"Tasse",lbProf:"Utile Netto",lbLoss:"Perdita Netta",
+      chTitle:"Confronto Rapido Canali al Prezzo Attuale",thCh:"Canale",thFee:"Commissioni",thProf:"Utile Netto",thMar:"Margine %",
+      chLocal:"Mercatino / Contanti",chVinted:"Vinted / Depop (5%)",chEtsy:"Etsy (6,5% + €0,20)",chEbay:"eBay (10% + €0,35)",cur:"Attuale",
+      revTitle:"Acquisto Inverso (Budget Massimo)",lMkt:"Prezzo di vendita stimato sul mercato",hMkt:"es. Prezzo medio su Vinted/eBay",
+      rv1:"Acquisto Massimo Consigliato",rv2:"Acquisto Massimo Pareggio (0%)",rv3:"Incasso netto prima dell'acquisto",
+      rvGood:"Buon margine: puoi acquistare fino a {max} centrando il margine target.",
+      rvBad:"Non sostenibile: costi e commissioni superano il mercato di {def}.",
+      catTitle:"Catalogo Articoli & Stock",catEmpty:"Nessun articolo salvato nel catalogo.",goCalc:"Vai al Calcolatore",
+      expCsv:"Esporta CSV",expJson:"Backup JSON",impJson:"Ripristina JSON",
+      cfAll:"Tutti",cfCraft:"Artigianato",cfResell:"Rivendita",
+      cthItem:"Articolo",cthSt:"Stato",cthQty:"Q.tà",cthCost:"Costo",cthPrice:"Prezzo",cthProf:"Utile Tot.",cthAct:"Azioni",
+      stDraft:"Bozza",stListed:"In vendita",stSold:"Venduto",editBtn:"Modifica",delBtn:"Elimina",
+      ckUnits:"Pezzi in stock",ckCost:"Costo stock",ckRev:"Valore listino",ckProf:"Utile potenziale",
+      privB:"Tutti i dati, costi e il catalogo vengono salvati solo localmente nel browser (localStorage). Nessun dato viene inviato a server esterni.",
+      termB:"I calcoli su margini, commissioni e tasse hanno scopo informativo di supporto. Verifica sempre le tariffe aggiornate del marketplace.",
+      toastSaved:"Articolo salvato nel catalogo!",toastUpdated:"Articolo aggiornato!",toastLoaded:"Articolo caricato.",
+      toastCopied:"Riepilogo copiato!",toastReset:"Parametri azzerati.",toastBadJson:"File JSON non valido.",
+      unnamed:"Articolo senza nome",notePh:"Nota..."
+    },
+    en:{
+      appTitle:"Resell & Craft Price Calculator",
+      appSub:"Optimal pricing, real platform fees & net margins for Handmade, Markets & Vinted",
+      tabCalc:"Price Calculator",tabRev:"Reverse Sourcing",tabCat:"Saved Catalog",
+      mCraft:"Handmade / Craft",mResell:"Secondhand & Resell / Vinted",
+      presets:"Quick presets:",pCraft:"Handmade Craft Item",pResell:"Thrift / Vinted Flip",reset:"Reset",
+      secCosts:"Costs & Parameters",bCraft:"Handmade",bResell:"Resell",
+      lName:"Item name (optional)",hName:"For catalog & export",
+      lBaseCraft:"Material cost (batch total)",lBaseResell:"Purchase cost (batch total)",
+      lBatch:"Units in batch",unitHelper:"Unit cost:",
+      lPackCraft:"Packaging / Supplies (per unit)",lPackResell:"Cleaning / Repair (per unit)",
+      lShip:"Seller-paid shipping",hShip:"€0 if buyer pays shipping",
+      lHrsCraft:"Hours worked (per unit)",lHrsResell:"Prep / Listing hrs (per unit)",uHrs:"hrs",
+      lRateCraft:"Hourly rate",lRateResell:"Hourly time value",
+      lFee:"Variable fee (%)",lFixed:"Fixed fee per order (€)",
+      lTax:"Tax reserve / VAT (%)",hTax:"Estimated tax on sale",lMargin:"Desired net profit margin",
+      secRes:"Recommended Pricing & Breakdown",tiersPrompt:"Select a pricing tier to inspect net profit breakdown:",
+      tQuick:"Quick Sale",tQuickD:"Competitive price for fast turnover.",
+      tFair:"Fair Market",tFairD:"Hits your exact net margin goal.",
+      tMax:"Max Profit",tMaxD:"For unique pieces or high demand.",
+      unreach:"Unreachable",unreachM:"Margin impossible",
+      sugTpl:"Suggested price — ",rndTpl:"Rounded price (.90) — ",
+      btnRound:"Charm Round (.90)",btnUnround:"Restore exact",btnSave:"Save to Catalog",btnUpdate:"Update Item",btnCopy:"Copy Summary",
+      k1:"Listing Price",k2:"Base Cost & Break-even",k3:"Net Profit",k3Loss:"Net Loss",k4:"Real Net Margin",
+      beTpl:"Break-even (0%): ",profSub:"Clean take-home",lossSub:"Selling at a loss",
+      discTitle:"Discount / Offer Simulator",discSub:"Check what you keep if you accept a buyer offer:",
+      discP:"Discounted price",discPr:"Profit after discount",discM:"Margin after discount",
+      discWarn:"Warning: this discount puts the sale below break-even.",
+      bdTitle:"Selling Price Breakdown",bdLbl:"100% of price",bdLossLbl:"Total outflows",
+      lbBaseC:"Materials & Packaging",lbBaseR:"Sourcing & Prep",lbLabC:"Labor / Time",lbLabR:"Prep Time",
+      lbFee:"Fees & Shipping",lbTax:"Tax Reserve",lbProf:"Net Profit",lbLoss:"Net Loss",
+      chTitle:"Multi-Channel Comparison at Active Price",thCh:"Channel",thFee:"Fees",thProf:"Net Profit",thMar:"Margin %",
+      chLocal:"Local Market / Cash",chVinted:"Vinted / Depop (5%)",chEtsy:"Etsy (6.5% + €0.20)",chEbay:"eBay (10% + €0.35)",cur:"Active",
+      revTitle:"Reverse Sourcing (Max Buy Budget)",lMkt:"Expected market selling price",hMkt:"e.g. Average sold price",
+      rv1:"Recommended Max Sourcing Cost",rv2:"Break-Even Max Cost (0%)",rv3:"Net proceeds before sourcing cost",
+      rvGood:"Healthy deal: you can pay up to {max} and hit your target margin.",
+      rvBad:"Unprofitable: fees, taxes and prep exceed market price by {def}.",
+      catTitle:"Saved Catalog & Stock",catEmpty:"No saved items in catalog yet.",goCalc:"Open Calculator",
+      expCsv:"Export CSV",expJson:"Backup JSON",impJson:"Restore JSON",
+      cfAll:"All",cfCraft:"Handmade",cfResell:"Resell",
+      cthItem:"Item",cthSt:"Status",cthQty:"Qty",cthCost:"Cost",cthPrice:"Price",cthProf:"Total Profit",cthAct:"Actions",
+      stDraft:"Draft",stListed:"Listed",stSold:"Sold",editBtn:"Edit",delBtn:"Delete",
+      ckUnits:"Units in stock",ckCost:"Stock cost",ckRev:"List value",ckProf:"Potential profit",
+      privB:"All cost inputs and catalog items are stored locally in your browser (localStorage). Nothing is sent to external servers.",
+      termB:"Margin, fee, and tax reserve calculations are informational estimates. Always verify current marketplace fee schedules.",
+      toastSaved:"Saved to catalog!",toastUpdated:"Item updated!",toastLoaded:"Item loaded.",
+      toastCopied:"Summary copied!",toastReset:"Inputs cleared.",toastBadJson:"Invalid JSON backup file.",
+      unnamed:"Unnamed item",notePh:"Note..."
+    }
+  };
+  const DEFAULTS={
+    itemName:"",baseCost:14,batchSize:1,packagingCost:2.5,shippingCost:0,hoursWorked:2,hourlyRate:12,
+    platformFee:6.5,fixedFee:0.2,taxRate:0,targetMargin:30,targetMarketPrice:55,discountPct:0
+  };
+  let state={lang:"it",tab:"calculator",mode:"craft",tier:"FAIR",roundPrice:null,editId:null,filter:"all",search:"",inputs:{...DEFAULTS},catalog:[]};
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const p=JSON.parse(raw);
+      if(p&&typeof p==="object"){
+        if(p.lang==="en"||p.lang==="it")state.lang=p.lang;
+        if(p.mode==="resell"||p.mode==="craft")state.mode=p.mode;
+        if(["QUICK","FAIR","MAX"].includes(p.selectedTier||p.tier))state.tier=p.selectedTier||p.tier;
+        if(p.inputs&&typeof p.inputs==="object")state.inputs={...DEFAULTS,...p.inputs};
+        if(Array.isArray(p.catalog))state.catalog=p.catalog;
+      }
+    }
+  }catch{}
+
+  const $=id=>document.getElementById(id);
+  const t=k=>T[state.lang][k]||T.it[k]||k;
+  const num=(v,min,max,fb,dec=2)=>{
+    const s=String(v==null?"":v).trim().replace(/,/g,".");
+    const n=Number.parseFloat(s);
+    if(!Number.isFinite(n))return fb;
+    const c=Math.min(max,Math.max(min,n));
+    return dec!=null?Math.round(c*Math.pow(10,dec))/Math.pow(10,dec):c;
+  };
+  const eur=v=>{
+    const l=state.lang==="en"?"en-GB":"it-IT";
+    return "€ "+new Intl.NumberFormat(l,{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(v)<0.005?0:v);
+  };
+  const sgEur=v=>(v<-0.005?"-":"+")+"€ "+new Intl.NumberFormat(state.lang==="en"?"en-GB":"it-IT",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(v)<0.005?0:Math.abs(v));
+  const pct=(v,d=1)=>new Intl.NumberFormat(state.lang==="en"?"en-GB":"it-IT",{minimumFractionDigits:d,maximumFractionDigits:d}).format(v)+"%";
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const save=()=>{
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify({lang:state.lang,mode:state.mode,selectedTier:state.tier,inputs:state.inputs,catalog:state.catalog}))}catch{}
+  };
+  let toastT=null;
+  const toast=m=>{const el=$("toast");el.textContent=m;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2400)};
+
+  function evalPrice(price,hardBase,labor,ship,feeR,fixed,taxR){
+    const feeAmt=price*feeR+fixed;
+    const taxAmt=price*taxR;
+    const totCost=hardBase+labor+ship;
+    const prof=price-totCost-feeAmt-taxAmt;
+    return{
+      price,feeAmt,taxAmt,netProfit:prof,
+      realMargin:price>0?(prof/price)*100:0,
+      markup:totCost>0?(prof/totCost)*100:0
+    };
+  }
+  function priceForMargin(totWithFixed,feeR,taxR,mR){
+    const rem=1-feeR-taxR-mR;
+    if(rem<=0.0001)return null;
+    if(totWithFixed<=0)return 0;
+    return totWithFixed/rem;
+  }
+  function calcAll(){
+    const inp=state.inputs;
+    const batch=Math.max(1,num(inp.batchSize,1,10000,1,0));
+    const unitBase=num(inp.baseCost,0,1e6,0,2)/batch;
+    const pack=num(inp.packagingCost,0,1e6,0,2);
+    const ship=num(inp.shippingCost,0,1e6,0,2);
+    const hrs=num(inp.hoursWorked,0,1e6,0,2);
+    const rate=num(inp.hourlyRate,0,1e6,0,2);
+    const feeP=num(inp.platformFee,0,95,0,2),feeR=feeP/100;
+    const fixed=num(inp.fixedFee,0,1000,0,2);
+    const taxP=num(inp.taxRate,0,75,0,1),taxR=taxP/100;
+    const targetM=num(inp.targetMargin,5,95,30,0);
+    const hardBase=unitBase+pack,labor=hrs*rate,totCost=hardBase+labor+ship;
+    const fixedNum=totCost+fixed;
+    const maxTheo=Math.max(0,(1-feeR-taxR)*100);
+    const beRem=1-feeR-taxR;
+    const breakEven=beRem>0.0001?(fixedNum<=0?0:fixedNum/beRem):null;
+
+    const qTarget=Math.max(5,Math.round(targetM*0.5));
+    const mTarget=Math.min(95,Math.max(targetM+15,Math.round(targetM*1.6)));
+    const mkTier=(key,mPct)=>{
+      const p=priceForMargin(fixedNum,feeR,taxR,mPct/100);
+      if(p===null)return{key,mPct,ok:false,price:null};
+      return{key,mPct,ok:true,...evalPrice(p,hardBase,labor,ship,feeR,fixed,taxR)};
+    };
+    const tiers={QUICK:mkTier("QUICK",qTarget),FAIR:mkTier("FAIR",targetM),MAX:mkTier("MAX",mTarget)};
+    if(!tiers[state.tier].ok){
+      const fb=["FAIR","QUICK","MAX"].find(k=>tiers[k].ok);
+      if(fb)state.tier=fb;
+    }
+    const sel=tiers[state.tier];
+    const activeP=state.roundPrice!==null?state.roundPrice:(sel.ok?sel.price:null);
+    const metrics=activeP!==null?evalPrice(activeP,hardBase,labor,ship,feeR,fixed,taxR):null;
+    const discP=num(inp.discountPct,0,80,0,0);
+    const discMetrics=(metrics&&discP>0)?evalPrice(metrics.price*(1-discP/100),hardBase,labor,ship,feeR,fixed,taxR):null;
+    return{batch,unitBase,hardBase,labor,ship,totCost,feeP,fixed,taxP,targetM,maxTheo,breakEven,tiers,metrics,discP,discMetrics};
+  }
+
+  function renderText(){
+    $("t-appTitle").textContent=t("appTitle");
+    $("t-appSub").textContent=t("appSub");
+    $("tab-calc").textContent=t("tabCalc");
+    $("tab-rev").textContent=t("tabRev");
+    $("tab-cat").textContent=t("tabCat")+" ("+state.catalog.length+")";
+    $("m-craft").textContent=t("mCraft");
+    $("m-resell").textContent=t("mResell");
+    $("t-presets").textContent=t("presets");
+    $("p-craft").textContent=t("pCraft");
+    $("p-resell").textContent=t("pResell");
+    $("btn-reset").textContent=t("reset");
+    $("t-secCosts").textContent=t("secCosts");
+    const c=state.mode==="craft";
+    $("t-modeBadge").textContent=c?t("bCraft"):t("bResell");
+    $("l-itemName").textContent=t("lName");$("h-itemName").textContent=t("hName");
+    $("l-baseCost").textContent=c?t("lBaseCraft"):t("lBaseResell");
+    $("l-batch").textContent=t("lBatch");
+    $("l-packaging").textContent=c?t("lPackCraft"):t("lPackResell");
+    $("l-shipping").textContent=t("lShip");$("h-shipping").textContent=t("hShip");
+    $("l-hours").textContent=c?t("lHrsCraft"):t("lHrsResell");$("u-hours").textContent=t("uHrs");
+    $("l-rate").textContent=c?t("lRateCraft"):t("lRateResell");
+    $("l-fee").textContent=t("lFee");$("l-fixedFee").textContent=t("lFixed");
+    $("l-tax").textContent=t("lTax");$("h-tax").textContent=t("hTax");
+    $("l-margin").textContent=t("lMargin");
+    $("t-secRes").textContent=t("secRes");$("t-tiersPrompt").textContent=t("tiersPrompt");
+    $("k-l1").textContent=t("k1");$("k-l2").textContent=t("k2");$("k-l4").textContent=t("k4");
+    $("t-discTitle").textContent=t("discTitle");$("t-discSub").textContent=t("discSub");
+    $("t-bdTitle").textContent=t("bdTitle");$("t-chTitle").textContent=t("chTitle");
+    $("th-ch").textContent=t("thCh");$("th-fee").textContent=t("thFee");$("th-prof").textContent=t("thProf");$("th-mar").textContent=t("thMar");
+    $("t-revTitle").textContent=t("revTitle");$("l-mktPrice").textContent=t("lMkt");$("h-mktPrice").textContent=t("hMkt");
+    $("l-rpack").textContent=$("l-packaging").textContent;$("l-rship").textContent=t("lShip");
+    $("l-rfee").textContent=t("lFee");$("l-rtax").textContent=t("lTax");$("l-rmargin").textContent=t("lMargin");
+    $("rv-l1").textContent=t("rv1");$("rv-l2").textContent=t("rv2");$("rv-l3").textContent=t("rv3");
+    $("t-catTitle").textContent=t("catTitle");$("t-catEmpty").textContent=t("catEmpty");$("btn-go-calc").textContent=t("goCalc");
+    $("btn-exp-csv").textContent=t("expCsv");$("btn-exp-json").textContent=t("expJson");$("btn-imp-json").textContent=t("impJson");
+    $("cf-all").textContent=t("cfAll");$("cf-craft").textContent=t("cfCraft");$("cf-resell").textContent=t("cfResell");
+    $("cth-item").textContent=t("cthItem");$("cth-st").textContent=t("cthSt");$("cth-qty").textContent=t("cthQty");
+    $("cth-cost").textContent=t("cthCost");$("cth-price").textContent=t("cthPrice");$("cth-prof").textContent=t("cthProf");$("cth-act").textContent=t("cthAct");
+    $("btn-copy").textContent=t("btnCopy");
+    $("btn-save").textContent=state.editId?t("btnUpdate"):t("btnSave");
+    $("btn-round").textContent=state.roundPrice!==null?t("btnUnround"):t("btnRound");
+    $("f-brand").textContent=t("appTitle");
+  }
+
+  function render(){
+    renderText();
+    document.querySelectorAll(".lang-btn").forEach(b=>b.classList.toggle("active",b.dataset.lang===state.lang));
+    document.querySelectorAll(".nav-tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===state.tab));
+    document.querySelectorAll(".mode-btn").forEach(b=>b.classList.toggle("active",b.dataset.mode===state.mode));
+    $("mode-row").classList.toggle("hidden",state.tab==="catalog");
+    $("view-calculator").classList.toggle("hidden",state.tab!=="calculator");
+    $("view-reverse").classList.toggle("hidden",state.tab!=="reverse");
+    $("view-catalog").classList.toggle("hidden",state.tab!=="catalog");
+
+    const c=calcAll(),inp=state.inputs;
+    const sync=(id,val)=>{const el=$(id);if(document.activeElement!==el)el.value=val};
+    sync("f-itemName",inp.itemName);sync("f-baseCost",inp.baseCost);sync("f-batchSize",inp.batchSize);
+    sync("f-packaging",inp.packagingCost);sync("f-shipping",inp.shippingCost);sync("f-hours",inp.hoursWorked);
+    sync("f-rate",inp.hourlyRate);sync("f-fee",inp.platformFee);sync("f-fixedFee",inp.fixedFee);
+    sync("f-tax",inp.taxRate);$("f-margin").value=c.targetM;$("margin-val").textContent=c.targetM+"%";
+    sync("f-mktPrice",inp.targetMarketPrice);sync("r-pack",inp.packagingCost);sync("r-ship",inp.shippingCost);
+    sync("r-fee",inp.platformFee);sync("r-tax",inp.taxRate);$("r-margin").value=c.targetM;$("r-margin-val").textContent=c.targetM+"%";
+
+    const uh=$("unit-cost-helper");
+    if(c.batch>1){uh.textContent=t("unitHelper")+" "+eur(c.unitBase)+" / pz";uh.classList.remove("hidden")}else{uh.classList.add("hidden")}
+
+    document.querySelectorAll("#fee-chips .chip").forEach(b=>b.classList.toggle("active",Math.abs(c.feeP-+b.dataset.fee)<0.01&&Math.abs(c.fixed-+b.dataset.fixed)<0.01));
+    document.querySelectorAll("#tax-chips .chip").forEach(b=>b.classList.toggle("active",Math.abs(c.taxP-+b.dataset.tax)<0.01));
+    document.querySelectorAll("#disc-chips .chip").forEach(b=>b.classList.toggle("active",c.discP===+b.dataset.disc));
+
+    const names={QUICK:t("tQuick"),FAIR:t("tFair"),MAX:t("tMax")},descs={QUICK:t("tQuickD"),FAIR:t("tFairD"),MAX:t("tMaxD")};
+    const tg=$("tiers-grid");tg.innerHTML="";
+    const bad=[];
+    ["QUICK","FAIR","MAX"].forEach(k=>{
+      const tr=c.tiers[k];if(!tr.ok)bad.push(names[k]);
+      const b=document.createElement("button");
+      b.type="button";
+      b.className="tier"+(k===state.tier&&tr.ok?" active":"")+(!tr.ok?" disabled":"");
+      b.disabled=!tr.ok;
+      b.innerHTML=`<div><div class="tier-name"><span>${esc(names[k])}</span>${k==="FAIR"?'<span style="font-size:.68rem;opacity:.8">Target</span>':""}</div><div class="tier-desc">${esc(descs[k])}</div></div><div><div class="tier-price mono">${tr.ok?eur(tr.price):esc(t("unreach"))}</div><div class="tier-sub mono">${tr.ok?`${sgEur(tr.netProfit)} (${pct(tr.realMargin,0)})`:esc(t("unreachM"))}</div></div>`;
+      b.onclick=()=>{state.tier=k;state.roundPrice=null;save();render()};
+      tg.appendChild(b);
+    });
+    const wb=$("warn-box");
+    if(bad.length){wb.textContent=`${bad.join(", ")} > 100% (max ${pct(c.maxTheo,1)})`;wb.classList.remove("hidden")}else{wb.classList.add("hidden")}
+
+    const m=c.metrics;
+    $("hero-badge").textContent=(state.roundPrice!==null?t("rndTpl"):t("sugTpl"))+names[state.tier];
+    $("hero-price").textContent=m?eur(m.price):t("unreach");
+    $("btn-round").disabled=!m||m.price<=0;
+    $("btn-save").disabled=!m;
+    if(m){
+      const loss=m.netProfit<-0.005;
+      $("k-v1").textContent=eur(m.price);
+      $("k-s1").textContent="Fee: "+eur(m.feeAmt)+(m.taxAmt>0?" | Tax: "+eur(m.taxAmt):"");
+      $("k-v2").textContent=eur(c.totCost);
+      $("k-s2").textContent=c.breakEven!==null?t("beTpl")+eur(c.breakEven):"-";
+      $("k-l3").textContent=loss?t("k3Loss"):t("k3");
+      $("k-v3").textContent=sgEur(m.netProfit);
+      $("k-v3").className="kpi-val mono "+(loss?"c-neg":"c-pos");
+      $("k-s3").textContent=loss?t("lossSub"):t("profSub");
+      $("k-v4").textContent=pct(m.realMargin,1);
+      $("k-v4").className="kpi-val mono "+(loss?"c-neg":"");
+      $("k-s4").textContent="Markup: "+pct(m.markup,0);
+    }else{
+      ["k-v1","k-v2","k-v3","k-v4"].forEach(id=>$(id).textContent="-");
+    }
+
+    const dr=$("disc-res"),dw=$("disc-warn");
+    if(c.discMetrics&&c.discP>0){
+      const dm=c.discMetrics;
+      dr.classList.remove("hidden");
+      dr.innerHTML=`<div><div class="hint">${esc(t("discP"))} (-${c.discP}%)</div><strong class="mono">${eur(dm.price)}</strong></div><div><div class="hint">${esc(t("discPr"))}</div><strong class="mono ${dm.netProfit<0?"c-neg":"c-pos"}">${sgEur(dm.netProfit)}</strong></div><div><div class="hint">${esc(t("discM"))}</div><strong class="mono">${pct(dm.realMargin,1)}</strong></div>`;
+      dw.textContent=t("discWarn");dw.classList.toggle("hidden",dm.netProfit>=-0.005);
+    }else{dr.classList.add("hidden");dw.classList.add("hidden")}
+
+    const bar=$("bd-bar"),leg=$("bd-legend"),ln=$("bd-loss-note");
+    bar.innerHTML="";leg.innerHTML="";
+    if(m&&m.price>0){
+      const loss=m.netProfit<-0.005;
+      const feesShip=m.feeAmt+c.ship;
+      const totOut=c.hardBase+c.labor+feesShip+m.taxAmt;
+      const denom=loss?(totOut>0?totOut:1):m.price;
+      $("t-bdLabel").textContent=loss?t("bdLossLbl"):t("bdLbl");
+      const segs=[
+        {l:state.mode==="craft"?t("lbBaseC"):t("lbBaseR"),v:c.hardBase,col:"#334155"},
+        {l:state.mode==="craft"?t("lbLabC"):t("lbLabR"),v:c.labor,col:"#2563eb"},
+        {l:t("lbFee"),v:feesShip,col:"#f59e0b"},
+        ...(m.taxAmt>0?[{l:t("lbTax"),v:m.taxAmt,col:"#9333ea"}]:[]),
+        ...(!loss?[{l:t("lbProf"),v:Math.max(0,m.netProfit),col:"#059669"}]:[])
+      ];
+      segs.forEach(s=>{
+        const w=Math.max(0,(s.v/denom)*100);
+        const d=document.createElement("div");d.className="seg";d.style.width=w.toFixed(2)+"%";d.style.background=s.col;bar.appendChild(d);
+        const li=document.createElement("div");li.className="leg-item";
+        li.innerHTML=`<span><span class="dot" style="background:${s.col}"></span>${esc(s.l)}</span><strong class="mono">${eur(s.v)} (${pct(w,1)})</strong>`;
+        leg.appendChild(li);
+      });
+      if(loss){
+        const li=document.createElement("div");li.className="leg-item";li.style.borderColor="var(--rose-line)";li.style.background="var(--rose-bg)";
+        li.innerHTML=`<span class="c-neg">${esc(t("lbLoss"))}</span><strong class="mono c-neg">${sgEur(m.netProfit)}</strong>`;
+        leg.appendChild(li);
+        ln.textContent=t("lossSub")+": "+eur(Math.abs(m.netProfit));ln.classList.remove("hidden");
+      }else ln.classList.add("hidden");
+    }else ln.classList.add("hidden");
+
+    const cb=$("ch-body");cb.innerHTML="";
+    if(m&&m.price>0){
+      [[t("chLocal"),0,0],[t("chVinted"),5,0],[t("chEtsy"),6.5,0.2],[t("chEbay"),10,0.35]].forEach(([nm,fp,fx])=>{
+        const ev=evalPrice(m.price,c.hardBase,c.labor,c.ship,fp/100,fx,c.taxP/100);
+        const cur=Math.abs(c.feeP-fp)<0.05&&Math.abs(c.fixed-fx)<0.01;
+        const tr=document.createElement("tr");
+        if(cur)tr.style.background="var(--emerald-bg)";
+        tr.innerHTML=`<td><strong>${esc(nm)}</strong>${cur?` <span class="c-pos">· ${esc(t("cur"))}</span>`:""}</td><td class="r mono">${eur(ev.feeAmt)}</td><td class="r mono ${ev.netProfit<0?"c-neg":"c-pos"}">${sgEur(ev.netProfit)}</td><td class="r mono">${pct(ev.realMargin,1)}</td>`;
+        cb.appendChild(tr);
+      });
+    }
+
+    const mkt=num(inp.targetMarketPrice,0,1e6,0,2);
+    const feeR=c.feeP/100,taxR=c.taxP/100,mR=c.targetM/100;
+    const extra=num(inp.packagingCost,0,1e6,0,2)+c.labor+c.ship;
+    const proc=mkt-(mkt*feeR+c.fixed)-mkt*taxR-extra;
+    const maxBuy=proc-mkt*mR;
+    $("rv-max").textContent=eur(Math.max(0,maxBuy));
+    $("rv-be").textContent=eur(Math.max(0,proc));
+    $("rv-proc").textContent=sgEur(proc);
+    const rv=$("rv-verdict");
+    if(maxBuy>0){rv.className="alert alert-good";rv.textContent=t("rvGood").replace("{max}",eur(maxBuy))}
+    else{rv.className="alert alert-bad";rv.textContent=t("rvBad").replace("{def}",eur(Math.abs(maxBuy)))}
+
+    const totU=state.catalog.reduce((s,i)=>s+(i.quantity||1),0);
+    const totC=state.catalog.reduce((s,i)=>s+i.totalBaseCost*(i.quantity||1),0);
+    const totR=state.catalog.reduce((s,i)=>s+i.listPrice*(i.quantity||1),0);
+    const totP=state.catalog.reduce((s,i)=>s+i.netProfit*(i.quantity||1),0);
+    $("cat-kpis").innerHTML=`
+      <div class="kpi"><div class="kpi-lbl">${esc(t("ckUnits"))}</div><div class="kpi-val mono">${totU}</div></div>
+      <div class="kpi"><div class="kpi-lbl">${esc(t("ckCost"))}</div><div class="kpi-val mono">${eur(totC)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">${esc(t("ckRev"))}</div><div class="kpi-val mono">${eur(totR)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">${esc(t("ckProf"))}</div><div class="kpi-val mono ${totP<0?"c-neg":"c-pos"}">${sgEur(totP)}</div></div>`;
+    const list=state.catalog.filter(i=>{
+      if(state.filter!=="all"&&i.mode!==state.filter)return false;
+      const q=state.search.trim().toLowerCase();
+      return !q||(i.inputs.itemName||"").toLowerCase().includes(q)||(i.notes||"").toLowerCase().includes(q);
+    });
+    $("cat-empty").classList.toggle("hidden",list.length>0);
+    $("cat-tbl-wrap").classList.toggle("hidden",list.length===0);
+    $("btn-exp-csv").disabled=state.catalog.length===0;
+    $("btn-exp-json").disabled=state.catalog.length===0;
+    const catBody=$("cat-body");catBody.innerHTML="";
+    list.forEach(item=>{
+      const q=item.quantity||1;
+      const tr=document.createElement("tr");
+      tr.innerHTML=`<td><strong>${esc(item.inputs.itemName||t("unnamed"))}</strong><div class="hint">${esc(item.mode==="craft"?t("bCraft"):t("bResell"))}</div><input class="inp note-in" style="min-height:28px;padding:3px 7px;font-size:.72rem;margin-top:4px" value="${esc(item.notes||"")}" placeholder="${esc(t("notePh"))}" /></td>
+      <td><select class="inp st-in" style="min-height:30px;padding:3px 6px;font-size:.74rem"><option value="draft"${item.status==="draft"?" selected":""}>${esc(t("stDraft"))}</option><option value="listed"${item.status==="listed"||!item.status?" selected":""}>${esc(t("stListed"))}</option><option value="sold"${item.status==="sold"?" selected":""}>${esc(t("stSold"))}</option></select></td>
+      <td class="r"><input class="inp qty-in mono r" style="min-height:30px;width:58px;padding:3px 6px;font-size:.76rem" type="number" min="1" max="9999" value="${q}" /></td>
+      <td class="r mono">${eur(item.totalBaseCost)}</td><td class="r mono"><strong>${eur(item.listPrice)}</strong></td>
+      <td class="r mono ${item.netProfit<0?"c-neg":"c-pos"}"><strong>${sgEur(item.netProfit*q)}</strong></td>
+      <td class="r"><button type="button" class="btn btn-sm edit-btn">${esc(t("editBtn"))}</button> <button type="button" class="btn btn-sm del-btn">✕</button></td>`;
+      tr.querySelector(".note-in").onchange=e=>{item.notes=e.target.value;save()};
+      tr.querySelector(".st-in").onchange=e=>{item.status=e.target.value;save()};
+      tr.querySelector(".qty-in").onchange=e=>{item.quantity=num(e.target.value,1,9999,1,0);save();render()};
+      tr.querySelector(".edit-btn").onclick=()=>{state.mode=item.mode;state.inputs={...DEFAULTS,...item.inputs};state.tier=item.selectedTier||"FAIR";state.editId=item.id;state.roundPrice=null;state.tab="calculator";toast(t("toastLoaded"));render()};
+      tr.querySelector(".del-btn").onclick=()=>{state.catalog=state.catalog.filter(x=>x.id!==item.id);if(state.editId===item.id)state.editId=null;save();render()};
+      catBody.appendChild(tr);
+    });
+  }
+
+  const bind=(id,fn)=>$(id).addEventListener("input",e=>fn(e.target.value));
+  bind("f-itemName",v=>{state.inputs.itemName=v;save()});
+  bind("f-baseCost",v=>{state.inputs.baseCost=num(v,0,1e6,0,2);state.roundPrice=null;save();render()});
+  bind("f-batchSize",v=>{state.inputs.batchSize=Math.max(1,num(v,1,10000,1,0));state.roundPrice=null;save();render()});
+  bind("f-packaging",v=>{state.inputs.packagingCost=num(v,0,1e6,0,2);state.roundPrice=null;save();render()});
+  bind("f-shipping",v=>{state.inputs.shippingCost=num(v,0,1e6,0,2);state.roundPrice=null;save();render()});
+  bind("f-hours",v=>{state.inputs.hoursWorked=num(v,0,1e6,0,2);state.roundPrice=null;save();render()});
+  bind("f-rate",v=>{state.inputs.hourlyRate=num(v,0,1e6,0,2);state.roundPrice=null;save();render()});
+  bind("f-fee",v=>{state.inputs.platformFee=num(v,0,95,0,2);state.roundPrice=null;save();render()});
+  bind("f-fixedFee",v=>{state.inputs.fixedFee=num(v,0,1000,0,2);state.roundPrice=null;save();render()});
+  bind("f-tax",v=>{state.inputs.taxRate=num(v,0,75,0,1);state.roundPrice=null;save();render()});
+  bind("f-margin",v=>{state.inputs.targetMargin=num(v,5,95,30,0);state.roundPrice=null;save();render()});
+  bind("f-mktPrice",v=>{state.inputs.targetMarketPrice=num(v,0,1e6,0,2);save();render()});
+  bind("r-pack",v=>{state.inputs.packagingCost=num(v,0,1e6,0,2);state.roundPrice=null;save();render()});
+  bind("r-ship",v=>{state.inputs.shippingCost=num(v,0,1e6,0,2);state.roundPrice=null;save();render()});
+  bind("r-fee",v=>{state.inputs.platformFee=num(v,0,95,0,2);state.roundPrice=null;save();render()});
+  bind("r-tax",v=>{state.inputs.taxRate=num(v,0,75,0,1);state.roundPrice=null;save();render()});
+  bind("r-margin",v=>{state.inputs.targetMargin=num(v,5,95,30,0);state.roundPrice=null;save();render()});
+  $("cat-search").oninput=e=>{state.search=e.target.value;render()};
+
+  document.querySelectorAll(".lang-btn").forEach(b=>b.onclick=()=>{state.lang=b.dataset.lang;save();render()});
+  document.querySelectorAll(".nav-tab").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;render()});
+  document.querySelectorAll(".mode-btn").forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;state.roundPrice=null;save();render()});
+  document.querySelectorAll("#fee-chips .chip").forEach(b=>b.onclick=()=>{state.inputs.platformFee=+b.dataset.fee;state.inputs.fixedFee=+b.dataset.fixed;state.roundPrice=null;save();render()});
+  document.querySelectorAll("#tax-chips .chip").forEach(b=>b.onclick=()=>{state.inputs.taxRate=+b.dataset.tax;state.roundPrice=null;save();render()});
+  document.querySelectorAll("#disc-chips .chip").forEach(b=>b.onclick=()=>{state.inputs.discountPct=+b.dataset.disc;save();render()});
+  document.querySelectorAll("#cat-filter .chip").forEach(b=>b.onclick=()=>{state.filter=b.dataset.filter;document.querySelectorAll("#cat-filter .chip").forEach(x=>x.classList.toggle("active",x===b));render()});
+
+  $("p-craft").onclick=()=>{state.editId=null;state.mode="craft";state.roundPrice=null;state.tier="FAIR";state.inputs={...DEFAULTS,itemName:state.lang==="it"?"Lampada Artigianale":"Handmade Lamp"};save();render()};
+  $("p-resell").onclick=()=>{state.editId=null;state.mode="resell";state.roundPrice=null;state.tier="FAIR";state.inputs={...DEFAULTS,itemName:state.lang==="it"?"Giacca Vintage Vinted":"Vintage Jacket Vinted",baseCost:10,packagingCost:1.5,hoursWorked:0.5,hourlyRate:10,platformFee:5,fixedFee:0,targetMargin:40,targetMarketPrice:35};save();render()};
+  $("btn-reset").onclick=()=>{state.editId=null;state.roundPrice=null;state.tier="FAIR";state.inputs={itemName:"",baseCost:0,batchSize:1,packagingCost:0,shippingCost:0,hoursWorked:0,hourlyRate:12,platformFee:6.5,fixedFee:0.2,taxRate:0,targetMargin:30,targetMarketPrice:0,discountPct:0};save();render();toast(t("toastReset"))};
+  $("btn-round").onclick=()=>{
+    if(state.roundPrice!==null){state.roundPrice=null;render();return}
+    const m=calcAll().metrics;if(!m||m.price<=0)return;
+    state.roundPrice=Math.round(Math.max(0.9,Math.round(m.price-0.9)+0.9)*100)/100;
+    render();
+  };
+  $("btn-save").onclick=()=>{
+    const c=calcAll();if(!c.metrics)return;
+    const obj={id:state.editId||String(Date.now()),mode:state.mode,status:"listed",quantity:1,notes:"",inputs:{...state.inputs},selectedTier:state.tier,listPrice:Math.round(c.metrics.price*100)/100,totalBaseCost:Math.round(c.totCost*100)/100,netProfit:Math.round(c.metrics.netProfit*100)/100,realMargin:Math.round(c.metrics.realMargin*10)/10};
+    if(state.editId){
+      state.catalog=state.catalog.map(x=>x.id===state.editId?{...x,...obj,status:x.status,quantity:x.quantity,notes:x.notes}:x);
+      state.editId=null;toast(t("toastUpdated"));
+    }else{state.catalog.unshift(obj);toast(t("toastSaved"))}
+    save();render();
+  };
+  $("btn-copy").onclick=()=>{
+    const c=calcAll();if(!c.metrics)return;
+    const txt=`${state.inputs.itemName||t("unnamed")}\n${t("k1")}: ${eur(c.metrics.price)}\n${t("k2")}: ${eur(c.totCost)}\n${t("k3")}: ${sgEur(c.metrics.netProfit)} (${pct(c.metrics.realMargin,1)})`;
+    navigator.clipboard?.writeText(txt).then(()=>toast(t("toastCopied"))).catch(()=>{});
+  };
+  $("btn-go-calc").onclick=()=>{state.tab="calculator";render()};
+  const dl=(name,type,data)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()};
+  $("btn-exp-csv").onclick=()=>{
+    const rows=[["Articolo","Tipo","Stato","Qta","Costo","Prezzo","Utile Tot","Note"],...state.catalog.map(i=>[i.inputs.itemName||t("unnamed"),i.mode,i.status||"listed",i.quantity||1,i.totalBaseCost.toFixed(2),i.listPrice.toFixed(2),(i.netProfit*(i.quantity||1)).toFixed(2),i.notes||""])];
+    dl("catalogo.csv","text/csv;charset=utf-8","\uFEFF"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n"));
+  };
+  $("btn-exp-json").onclick=()=>dl("catalogo-backup.json","application/json",JSON.stringify({catalog:state.catalog},null,2));
+  $("btn-imp-json").onclick=()=>$("file-json").click();
+  $("file-json").onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{try{const p=JSON.parse(r.result);const arr=Array.isArray(p)?p:p.catalog;if(!Array.isArray(arr))throw 0;state.catalog=arr;save();render()}catch{toast(t("toastBadJson"))}};
+    r.readAsText(f);e.target.value="";
+  };
+  $("btn-privacy").onclick=()=>{$("modal-title").textContent="Privacy & Dati Locali";$("modal-body").textContent=t("privB");$("modal-bg").classList.add("open")};
+  $("btn-terms").onclick=()=>{$("modal-title").textContent="Termini d'uso";$("modal-body").textContent=t("termB");$("modal-bg").classList.add("open")};
+  $("modal-close").onclick=()=>$("modal-bg").classList.remove("open");
+  $("modal-bg").onclick=e=>{if(e.target===$("modal-bg"))$("modal-bg").classList.remove("open")};
+
+  render();
+})();
+</script>
+</body>
+</html>
